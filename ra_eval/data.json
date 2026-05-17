@@ -1,0 +1,31 @@
+[
+  {
+    "question": "donne moi le resumer",
+    "answer": "The question asks for a brief overview of an AI assistant's potential opportunities for career advancement and future projects in fields such as IA, machine learning, deep learning, NLP, and apprenticeage. The answer is that the AI assistant provides a range of support services to help participate in projects with strong impact in technology and is available for consultation 24/7.",
+    "contexts": [
+      "t pour moi une réelle opportunité de progression aux côtés d’experts\net de participer à des projets à fort impact technologique.\nJe vous remercie pour votre attention et reste à votre disposition pour tout entretien.\nCordialement,",
+      "L’intelligence artificielle (IA) désigne l’ensemble des technologies permettant à des machines ou\r\nsystèmes informatiques de simuler des capacités humaines telles que l’apprentissage, la compré-\r\nhension, la prise de décision, la créativité et l’autonomie. Elle englobe plusieurs sous-domaines,\r\ndont le machine learning (apprentissage automatique), l’apprentissage profond (deep learning)\r\net le traitement du langage naturel (NLP).",
+      "L’intelligence artificielle (IA) désigne l’ensemble des technologies permettant à des machines ou\r\nsystèmes informatiques de simuler des capacités humaines telles que l’apprentissage, la compré-\r\nhension, la prise de décision, la créativité et l’autonomie. Elle englobe plusieurs sous-domaines,\r\ndont le machine learning (apprentissage automatique), l’apprentissage profond (deep learning)\r\net le traitement du langage naturel (NLP).",
+      "L’intelligence artificielle (IA) désigne l’ensemble des technologies permettant à des machines ou\r\nsystèmes informatiques de simuler des capacités humaines telles que l’apprentissage, la compré-\r\nhension, la prise de décision, la créativité et l’autonomie. Elle englobe plusieurs sous-domaines,\r\ndont le machine learning (apprentissage automatique), l’apprentissage profond (deep learning)\r\net le traitement du langage naturel (NLP)."
+    ],
+    "sources": [
+      {
+        "source": "lettre_de_motivation.pdf",
+        "fileType": "pdf"
+      },
+      {
+        "source": "Lâintelligence artificielle.txt",
+        "fileType": "uploaded"
+      },
+      {
+        "source": "Lâintelligence artificielle.txt",
+        "fileType": "uploaded"
+      },
+      {
+        "source": "Lâintelligence artificielle.txt",
+        "fileType": "uploaded"
+      }
+    ],
+    "createdAt": "2026-05-04T16:43:25.182Z"
+  }
+]

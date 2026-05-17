@@ -190,6 +190,16 @@
       color: var(--text-primary);
     }
 
+    .export-btn {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.25));
+      border: 1px dashed rgba(16, 185, 129, 0.6);
+    }
+
+    .export-btn:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.45), rgba(5, 150, 105, 0.45));
+      border-color: rgba(16, 185, 129, 0.9);
+    }
+
     /* Documents List */
     .documents-list {
       display: flex;
@@ -708,16 +718,18 @@
       <div class="sidebar-footer">
         <div class="sidebar-title">Upload Documents</div>
         <div class="upload-section">
-          <input type="file" id="docFile" multiple accept=".txt,.pdf,.md" style="display: none;" />
+          <input type="file" id="docFile" multiple accept=".pdf,.txt" style="display: none;" />
           <button class="upload-btn" onclick="document.getElementById('docFile').click()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            Upload File
+            Upload PDF/TXT
           </button>
           <div id="uploadStatus" style="margin-top: 8px; font-size: 12px; color: var(--text-tertiary);"></div>
+          <button id="exportBtn" class="upload-btn export-btn">Export RAGAS JSON</button>
+          <div id="exportStatus" style="margin-top: 8px; font-size: 12px; color: var(--text-tertiary);"></div>
         </div>
       </div>
     </div>
@@ -906,7 +918,9 @@
         summary.style.fontSize = "12px";
         summary.style.fontWeight = "600";
         summary.style.color = "var(--accent-primary)";
-        summary.textContent = source.source || "Unknown Source";
+        const sourceType = (source.fileType || source.metadata?.fileType || source.metadata?.type || "").toUpperCase();
+        const sourceLabel = source.source || "Unknown Source";
+        summary.textContent = sourceType ? `${sourceLabel} (${sourceType})` : sourceLabel;
 
         const snippet = document.createElement("div");
         snippet.style.marginTop = "8px";
@@ -1117,7 +1131,8 @@
 
         const count = document.createElement("div");
         count.className = "doc-count";
-        count.textContent = `${doc.count} chunks`;
+        const fileType = (doc.fileType || doc.metadata?.fileType || doc.metadata?.type || "unknown").toUpperCase();
+        count.textContent = `${doc.count} chunks · ${fileType}`;
 
         label.appendChild(name);
         label.appendChild(count);
@@ -1146,14 +1161,24 @@
     // ===== DOCUMENT UPLOAD =====
     const docFile = document.getElementById("docFile");
     const uploadStatus = document.getElementById("uploadStatus");
+    const exportBtn = document.getElementById("exportBtn");
+    const exportStatus = document.getElementById("exportStatus");
 
     docFile.addEventListener("change", async (e) => {
       const files = e.target.files;
       if (!files || files.length === 0) return;
 
+      const allowedExtensions = ["pdf", "txt"];
       uploadStatus.textContent = "Uploading...";
 
       for (const file of files) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        if (!allowedExtensions.includes(ext)) {
+          uploadStatus.textContent = `❌ Unsupported file: ${file.name}. Use .pdf or .txt`;
+          continue;
+        }
+
+        uploadStatus.textContent = `Uploading ${file.name}...`;
         const formData = new FormData();
         formData.append("file", file);
 
@@ -1163,8 +1188,8 @@
             body: formData,
           });
 
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
           uploadStatus.textContent = `✅ Uploaded: ${file.name}`;
           setTimeout(() => {
@@ -1179,6 +1204,32 @@
       }
 
       docFile.value = "";
+    });
+
+    exportBtn.addEventListener("click", async () => {
+      exportStatus.textContent = "Preparing export...";
+
+      try {
+        const res = await fetch("/export");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "ragas_dataset.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        exportStatus.textContent = "✅ Exported ragas_dataset.json";
+        setTimeout(() => {
+          exportStatus.textContent = "";
+        }, 3000);
+      } catch (error) {
+        exportStatus.textContent = `❌ Export failed: ${error.message}`;
+      }
     });
   </script>
 </body>
