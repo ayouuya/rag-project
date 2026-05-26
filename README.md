@@ -1,129 +1,328 @@
-﻿# RAG Project
+# RAG Local AI — Intelligent Document Chat with Ollama & Chroma
 
-Ce projet est une application RAG locale construite avec `Node.js`, `Express`, `LangChain`, `Ollama` et `Chroma`.
-Elle permet d'envoyer des documents `.pdf` et `.txt`, puis de poser des questions avec des sources.
 
-## Vue d'ensemble du fonctionnement
+https://github.com/user-attachments/assets/25f1ca6a-864b-4789-8f6a-b494f2ada9b9
 
-1. Upload d'un document depuis l'interface web
-2. Extraction du texte (PDF/TXT) et découpage en `chunks`
-3. Embeddings générés avec `OllamaEmbeddings`
-4. Stockage dans Chroma
-5. Recherche vectorielle à la question (`/ask`)
-6. Génération d'une réponse basée sur le contexte
-7. Affichage des sources et export JSON pour RAGAS (`/export`)
 
-## Fichiers et dossiers
+A complete local **Retrieval-Augmented Generation (RAG)** application built with:
 
-### Racine du projet
+- Node.js
+- Express.js
+- LangChain
+- Ollama
+- ChromaDB
 
-- `server.js`
-	- Serveur Express + endpoints API.
-	- Upload PDF/TXT (`/upload`), Q/R (`/ask`), documents (`/documents`), santé (`/health`), export RAGAS (`/export`).
-	- Extraction PDF via `pdf-parse`, chunking, embeddings, stockage Chroma.
-	- Suit en mémoire les documents uploadés et les interactions RAG.
+Upload your `.pdf` or `.txt` files, ask questions in natural language, and get AI-generated answers grounded in your own documents — with source references and RAGAS evaluation support.
 
-- `index.js`
-	- Test minimal du modèle `ChatOllama`.
+---
 
-- `embeddings.js`
-	- Test minimal d'embeddings `OllamaEmbeddings`.
+# Features
 
-- `vectorstore.js`
-	- Petit script d'ingestion vers Chroma avec documents d'exemple.
+- 📄 Upload PDF and TXT documents
+- ✂️ Automatic text chunking
+- 🧠 Local embeddings using Ollama
+- 🔎 Semantic search with Chroma vector database
+- 💬 AI chat with contextual answers
+- 📚 Source citations for every response
+- 📤 JSON export for RAGAS evaluation
+- 🖥️ Simple web interface
+- 🔒 Fully local workflow (no OpenAI API required)
 
-- `package.json`
-	- Scripts et dépendances du projet (`npm start`, `npm run ingest`).
+---
 
-- `package-lock.json`
-	- Verrouillage des versions des dépendances.
+# Demo
 
-- `README.md`
-	- Ce document d'explication.
+## Upload & Chat Interface
 
-### Dossier `public/`
+The application allows you to:
 
-- `public/chat.html`
-	- Interface principale (HTML/CSS/JS).
-	- Upload PDF/TXT, liste des documents, sélection de sources, chat, affichage des sources, export JSON.
+- upload documents
+- manage indexed files
+- ask contextual questions
+- inspect retrieved sources
+- export evaluation datasets
 
-- `public/app.js`
-	- Ancien script frontend (non utilisé par l'interface actuelle).
+---
 
-### Dossier `ra_eval/`
+# Architecture
 
-- `ra_eval/data.json`
-	- Fichier d'export JSON utilisé pour l'évaluation RAGAS.
+```text
+User Question
+      ↓
+Frontend (chat.html)
+      ↓
+Express API (server.js)
+      ↓
+Document Retrieval (Chroma)
+      ↓
+Relevant Chunks
+      ↓
+Ollama LLM Generation
+      ↓
+Answer + Sources
+```
 
-- `ra_eval/evaluate.py`
-	- Script Python qui charge `data.json`, prépare un `Dataset`, et lance RAGAS.
-	- Métriques : `faithfulness`, `answer_relevancy`, `context_precision`.
+---
 
-### Dossiers techniques
+# Project Structure
 
-- `node_modules/` : dépendances installées par `npm`.
-- `.git/` : historique Git.
+```text
+RAG-Project/
+│
+├── public/
+│   ├── chat.html
+│   └── app.js
+│
+├── ra_eval/
+│   ├── data.json
+│   └── evaluate.py
+│
+├── server.js
+├── vectorstore.js
+├── embeddings.js
+├── index.js
+├── package.json
+└── README.md
+```
 
-## Variables d'environnement
+---
 
-- `OLLAMA_EMBED_MODEL` : modèle d'embeddings (défaut `nomic-embed-text`)
-- `OLLAMA_MODEL` : modèle de génération (défaut `tinyllama`)
-- `CHROMA_URL` : URL Chroma (défaut `http://localhost:8000`)
-- `CHROMA_COLLECTION` : collection Chroma (défaut `rag-course`)
-- `TOP_K` : nombre de passages retournés (défaut `4`)
-- `CHROMA_COLLECTION` : nom de la collection, par défaut `rag-course`
-- `TOP_K` : nombre de résultats récupérés
-- `MAX_INTERACTIONS` : nombre maximum d'interactions gardées pour l'export
-- `CHUNK_SIZE` : taille des morceaux de texte
-- `CHUNK_OVERLAP` : chevauchement entre morceaux
-- `PORT` : port du serveur, par défaut `3000`
+# Main Components
 
-## Comment lancer le projet
+## `server.js`
 
-### 1. Installer les dépendances
+Main backend server.
+
+Handles:
+
+- file uploads
+- PDF extraction
+- chunking
+- embeddings
+- vector storage
+- question answering
+- source tracking
+- RAGAS export
+
+### API Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `/upload` | Upload documents |
+| `/ask` | Ask questions |
+| `/documents` | List uploaded docs |
+| `/health` | Health check |
+| `/export` | Export RAG evaluation dataset |
+
+---
+
+## `public/chat.html`
+
+Frontend interface built with HTML/CSS/JavaScript.
+
+Features:
+
+- drag & drop upload
+- chat UI
+- document selection
+- source display
+- JSON export
+
+---
+
+## `vectorstore.js`
+
+Simple ingestion script used to push sample documents into ChromaDB.
+
+---
+
+## `embeddings.js`
+
+Minimal test file for `OllamaEmbeddings`.
+
+---
+
+## `index.js`
+
+Basic test for `ChatOllama`.
+
+---
+
+## `ra_eval/evaluate.py`
+
+Evaluation pipeline using:
+
+- faithfulness
+- answer relevancy
+- context precision
+
+with RAGAS.
+
+---
+
+# Environment Variables
+
+Create a `.env` file:
+
+```env
+OLLAMA_MODEL=tinyllama
+OLLAMA_EMBED_MODEL=nomic-embed-text
+
+CHROMA_URL=http://localhost:8000
+CHROMA_COLLECTION=rag-course
+
+TOP_K=4
+
+MAX_INTERACTIONS=50
+
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=200
+
+PORT=3000
+```
+
+---
+
+# Installation
+
+## 1. Clone the repository
+
+```bash
+git clone https://github.com/yourusername/rag-project.git
+
+cd rag-project
+```
+
+---
+
+## 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Lancer Ollama
+---
 
-Il faut avoir Ollama installé et disposer des modèles utilisés, par exemple :
+## 3. Install Ollama models
 
 ```bash
 ollama pull tinyllama
 ollama pull nomic-embed-text
 ```
 
-### 3. Lancer Chroma
+---
 
-Le serveur Chroma doit être disponible sur :
+## 4. Start ChromaDB
+
+Make sure Chroma is running on:
 
 ```bash
 http://localhost:8000
 ```
 
-### 4. Démarrer l'application
+---
+
+## 5. Run the application
 
 ```bash
 npm start
 ```
 
-Puis ouvrir :
+Open:
 
 ```bash
 http://localhost:3000
 ```
 
-## Résumé rapide
+---
 
-Si on résume très simplement :
+# RAG Workflow
 
-- `server.js` = le backend principal
-- `chat.html` = l'interface utilisateur
-- `vectorstore.js` = ajout de documents de test dans Chroma
-- `embeddings.js` = test des embeddings
-- `index.js` = test du modèle de chat
-- `ra_eval/evaluate.py` = évaluation des réponses RAG
-- `ra_eval/data.json` = données d'évaluation
+## 1. Upload Document
 
+Documents are uploaded from the web interface.
+
+---
+
+## 2. Text Extraction
+
+- PDF → `pdf-parse`
+- TXT → raw text
+
+---
+
+## 3. Chunking
+
+Documents are split into smaller overlapping chunks.
+
+---
+
+## 4. Embedding Generation
+
+Embeddings are generated locally with Ollama.
+
+---
+
+## 5. Vector Storage
+
+Chunks are stored in ChromaDB.
+
+---
+
+## 6. Retrieval
+
+Relevant chunks are retrieved using semantic similarity.
+
+---
+
+## 7. Response Generation
+
+The LLM generates an answer using retrieved context.
+
+---
+
+# Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Node.js | Backend runtime |
+| Express | API server |
+| LangChain | RAG orchestration |
+| Ollama | Local LLM & embeddings |
+| ChromaDB | Vector database |
+| pdf-parse | PDF extraction |
+| RAGAS | Evaluation metrics |
+
+---
+
+# Future Improvements
+
+- Multi-user support
+- Authentication
+- Streaming responses
+- Better UI/UX
+- Persistent document metadata
+- Docker deployment
+- Hybrid search
+- Citation highlighting
+- Multi-model support
+
+---
+
+# Why This Project?
+
+This project is designed as a practical and educational implementation of a modern RAG pipeline running fully locally.
+
+It demonstrates:
+
+- vector search
+- embeddings
+- document ingestion
+- contextual generation
+- evaluation workflows
+
+without relying on external paid APIs.
+
+# Author
+
+Built with ❤️ using local AI tools and open-source technologies.
